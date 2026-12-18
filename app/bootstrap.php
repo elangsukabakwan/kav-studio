@@ -18,7 +18,7 @@ ini_set('log_errors', '1');
 ini_set('error_log', KAV_ROOT . '/storage/logs/php-error.log');
 ini_set('display_errors', !empty($config['app']['debug']) ? '1' : '0');
 
-if (!empty($config['app']['force_https']) && !is_https_request()) {
+if (PHP_SAPI !== 'cli' && !empty($config['app']['force_https']) && !is_https_request()) {
     $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
     if (preg_match('/^[A-Za-z0-9.\-:\[\]]+$/', $host) === 1) {
         header('Location: https://' . $host . (string) ($_SERVER['REQUEST_URI'] ?? '/'), true, 301);

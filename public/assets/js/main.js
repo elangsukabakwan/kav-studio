@@ -156,6 +156,179 @@
     });
   };
 
+  const initContactForm = () => {
+    const form = document.getElementById("contact-form");
+    if (!form) {
+      return;
+    }
+
+    const number = (form.dataset.whatsappNumber || "").replace(/\D+/g, "");
+    const alert = document.getElementById("form-errors");
+    const alertList = alert ? alert.querySelector("ul") : null;
+    const fields = {
+      full_name: form.querySelector("#full_name"),
+      business_name: form.querySelector("#business_name"),
+      website_type: form.querySelector("#website_type"),
+      budget_estimate: form.querySelector("#budget_estimate"),
+      needs: form.querySelector("#needs"),
+      additional_info: form.querySelector("#additional_info"),
+    };
+
+    if (!number || Object.values(fields).some((field) => !field)) {
+      return;
+    }
+
+    const charLength = (value) => Array.from(value).length;
+    const normalizeSingle = (value) =>
+      value
+        .replace(/[\u0000-\u001F\u007F]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    const normalizeMultiline = (value) =>
+      value
+        .replace(/\r\n?/g, "\n")
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]+/g, "")
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+
+    const websiteTypeValues = Array.from(fields.website_type.options)
+      .map((option) => option.value)
+      .filter((value) => value !== "");
+
+    const clearFieldError = (name) => {
+      const field = fields[name];
+      const error = document.getElementById(name + "-error");
+      const wrapper = field.closest(".field");
+      if (wrapper) {
+        wrapper.classList.remove("field--error");
+      }
+      field.removeAttribute("aria-invalid");
+      if (error) {
+        error.textContent = "";
+        error.hidden = true;
+      }
+    };
+
+    const showFieldError = (name, message) => {
+      const field = fields[name];
+      const error = document.getElementById(name + "-error");
+      const wrapper = field.closest(".field");
+      if (wrapper) {
+        wrapper.classList.add("field--error");
+      }
+      field.setAttribute("aria-invalid", "true");
+      if (error) {
+        error.textContent = message;
+        error.hidden = false;
+      }
+    };
+
+    const validate = () => {
+      const data = {
+        full_name: normalizeSingle(fields.full_name.value),
+        business_name: normalizeSingle(fields.business_name.value),
+        website_type: fields.website_type.value,
+        budget_estimate: normalizeSingle(fields.budget_estimate.value),
+        needs: normalizeMultiline(fields.needs.value),
+        additional_info: normalizeMultiline(fields.additional_info.value),
+      };
+      const errors = {};
+
+      if (data.full_name === "") {
+        errors.full_name = "Nama lengkap perlu diisi.";
+      } else if (charLength(data.full_name) < 2) {
+        errors.full_name = "Nama terlalu pendek.";
+      } else if (charLength(data.full_name) > 70) {
+        errors.full_name = "Nama maksimal 70 karakter.";
+      }
+
+      if (data.business_name === "") {
+        errors.business_name = "Nama bisnis perlu diisi.";
+      } else if (charLength(data.business_name) < 2) {
+        errors.business_name = "Nama bisnis terlalu pendek.";
+      } else if (charLength(data.business_name) > 90) {
+        errors.business_name = "Nama bisnis maksimal 90 karakter.";
+      }
+
+      if (!websiteTypeValues.includes(data.website_type)) {
+        errors.website_type = "Pilih jenis website yang Anda butuhkan.";
+      }
+
+      if (data.needs === "") {
+        errors.needs = "Gambaran kebutuhan perlu diisi.";
+      } else if (charLength(data.needs) < 10) {
+        errors.needs = "Tambahkan sedikit detail agar KAV bisa memahami kebutuhan Anda (minimal 10 karakter).";
+      } else if (charLength(data.needs) > 600) {
+        errors.needs = "Gambaran kebutuhan maksimal 600 karakter.";
+      }
+
+      if (charLength(data.budget_estimate) > 100) {
+        errors.budget_estimate = "Estimasi anggaran maksimal 100 karakter.";
+      }
+
+      if (charLength(data.additional_info) > 400) {
+        errors.additional_info = "Informasi tambahan maksimal 400 karakter.";
+      }
+
+      return { data, errors };
+    };
+
+    Object.keys(fields).forEach((name) => {
+      fields[name].addEventListener("input", () => clearFieldError(name));
+      fields[name].addEventListener("change", () => clearFieldError(name));
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      Object.keys(fields).forEach(clearFieldError);
+      if (alert) {
+        alert.hidden = true;
+      }
+      if (alertList) {
+        alertList.textContent = "";
+      }
+
+      const { data, errors } = validate();
+      const errorNames = Object.keys(errors);
+
+      if (errorNames.length) {
+        errorNames.forEach((name) => showFieldError(name, errors[name]));
+        if (alert && alertList) {
+          errorNames.forEach((name) => {
+            const item = document.createElement("li");
+            const link = document.createElement("a");
+            link.href = "#" + name;
+            link.textContent = errors[name];
+            item.appendChild(link);
+            alertList.appendChild(item);
+          });
+          alert.hidden = false;
+          alert.scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" });
+        }
+        fields[errorNames[0]].focus({ preventScroll: true });
+        return;
+      }
+
+      const selectedOption = fields.website_type.options[fields.website_type.selectedIndex];
+      const websiteTypeLabel = selectedOption ? selectedOption.textContent.trim() : "";
+      const budget = data.budget_estimate !== "" ? data.budget_estimate : "Belum ditentukan";
+      const additional = data.additional_info !== "" ? data.additional_info : "-";
+      const lines = [
+        "Halo KAV Studio, saya ingin konsultasi.",
+        "",
+        "Nama: " + data.full_name,
+        "Nama bisnis: " + data.business_name,
+        "Jenis website: " + websiteTypeLabel,
+        "Gambaran kebutuhan: " + data.needs,
+        "Estimasi anggaran: " + budget,
+        "Informasi tambahan: " + additional,
+      ];
+
+      window.location.href = "https://wa.me/" + number + "?text=" + encodeURIComponent(lines.join("\n"));
+    });
+  };
+
   const initMotionInteractions = () => {
     if (!hasMotion || reducedMotion) {
       return;
@@ -846,6 +1019,7 @@
   initMenu();
   initHeaderScroll();
   initFormCounters();
+  initContactForm();
 
   try {
     setupGsap();

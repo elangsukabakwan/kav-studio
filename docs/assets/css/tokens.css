@@ -1,0 +1,36 @@
+:root {
+  --ink: #0c2233;
+  --ink-soft: #3f5668;
+  --ink-muted: #586d7d;
+  --blue: #9ed5f6;
+  --blue-strong: #72bfeb;
+  --blue-deep: #0b6ea8;
+  --blue-wash: #f1f8fd;
+  --blue-mist: #e3f2fc;
+  --paper: #ffffff;
+  --line: #d7e5ee;
+  --line-strong: #b7cddc;
+  --focus: #0b6ea8;
+  --danger: #b42318;
+  --danger-bg: #fff5f4;
+  --danger-line: #f0b4ae;
+  --font-display: "Archivo Variable", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Manrope Variable", "Segoe UI", Arial, sans-serif;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --container: 1240px;
+  --gutter: clamp(20px, 5vw, 48px);
+  --section-space: clamp(72px, 9vw, 120px);
+  --header-height: 72px;
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 32px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 8px 24px rgba(12, 34, 51, 0.08);
+  --shadow-md: 0 24px 60px rgba(12, 34, 51, 0.14);
+}
+
+@media (min-width: 960px) {
+  :root {
+    --header-height: 84px;
+  }
+}
