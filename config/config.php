@@ -15,7 +15,7 @@ $config = [
         'number' => '6288216220710',
     ],
     'social' => [
-        'tiktok' => 'https://www.tiktok.com/kav.web',
+        'tiktok' => 'https://www.tiktok.com/@kav.web',
         'instagram' => 'https://www.instagram.com/kavstudio.web',
     ],
     'database' => [
