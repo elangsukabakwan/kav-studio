@@ -111,12 +111,27 @@ function render_page(string $root, string $page): string
 
 $pages = [
     'index' => ['file' => 'index.html', 'loc' => '/', 'priority' => '1.0'],
-    'tentang' => ['file' => 'tentang.html', 'loc' => '/tentang.html', 'priority' => '0.8'],
-    'layanan' => ['file' => 'layanan.html', 'loc' => '/layanan.html', 'priority' => '0.9'],
-    'harga' => ['file' => 'harga.html', 'loc' => '/harga.html', 'priority' => '0.8'],
-    'kontak' => ['file' => 'kontak.html', 'loc' => '/kontak.html', 'priority' => '0.9'],
+    'tentang' => ['file' => 'tentang.html', 'loc' => '/tentang', 'priority' => '0.8'],
+    'layanan' => ['file' => 'layanan.html', 'loc' => '/layanan', 'priority' => '0.9'],
+    'harga' => ['file' => 'harga.html', 'loc' => '/harga', 'priority' => '0.8'],
+    'kontak' => ['file' => 'kontak.html', 'loc' => '/kontak', 'priority' => '0.9'],
     '404' => ['file' => '404.html', 'loc' => null, 'priority' => null],
 ];
+
+function clean_static_urls(string $html): string
+{
+    $html = preg_replace_callback(
+        '~/(index|tentang|layanan|harga|kontak)\.php(?=[?#"\']|$)~',
+        static fn (array $match): string => $match[1] === 'index' ? '/' : '/' . $match[1],
+        $html
+    ) ?? $html;
+
+    return preg_replace_callback(
+        '~(?<![\w/.])(index|tentang|layanan|harga|kontak)\.php(?=[?#"\']|$)~',
+        static fn (array $match): string => $match[1] === 'index' ? '/' : '/' . $match[1],
+        $html
+    ) ?? $html;
+}
 
 putenv('KAV_BASE_URL=' . $baseUrl);
 putenv('KAV_FORCE_HTTPS=0');
@@ -129,7 +144,7 @@ try {
 
     foreach ($pages as $page => $meta) {
         $html = render_page($root, (string) $page);
-        $html = preg_replace('/\.php(?=[?#"\']|$)/', '.html', $html) ?? $html;
+        $html = clean_static_urls($html);
         if (file_put_contents($docs . '/' . $meta['file'], $html) === false) {
             throw new RuntimeException("Gagal menulis file: {$meta['file']}");
         }
