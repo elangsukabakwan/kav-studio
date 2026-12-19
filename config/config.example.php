@@ -12,10 +12,10 @@ return [
         'ip_hash_salt' => 'ganti-dengan-string-acak-panjang',
     ],
     'whatsapp' => [
-        'number' => '6288216220710',
+        'number' => '6281313664642',
     ],
     'social' => [
-        'tiktok' => 'https://www.tiktok.com/kav.web',
+        'tiktok' => 'https://www.tiktok.com/@kav.web',
         'instagram' => 'https://www.instagram.com/kavstudio.web',
     ],
     'database' => [
