@@ -12,7 +12,7 @@ $config = [
         'ip_hash_salt' => getenv('KAV_IP_HASH_SALT') ?: '',
     ],
     'whatsapp' => [
-        'number' => '6288216220710',
+        'number' => '6281313664642',
     ],
     'social' => [
         'tiktok' => 'https://www.tiktok.com/@kav.web',
